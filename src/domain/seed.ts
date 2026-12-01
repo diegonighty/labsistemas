@@ -1,0 +1,203 @@
+import type { Workspace } from "./types";
+export const DEMO_PASSWORD = "Laboratorio2026!";
+export function createSeed(): Workspace {
+  const now = new Date();
+  const day = (offset: number) =>
+    new Date(now.getTime() + offset * 86400000).toISOString();
+  return {
+    users: [
+      {
+        id: "u1",
+        name: "Responsable de laboratorio",
+        email: "responsable@sglc.example",
+        identifier: "RESP-001",
+        department: "Sistemas y Computación",
+        role: "Responsable",
+        active: true,
+      },
+      {
+        id: "u2",
+        name: "Coordinación académica",
+        email: "coordinacion@sglc.example",
+        identifier: "COORD-001",
+        department: "Sistemas y Computación",
+        role: "Coordinación",
+        active: true,
+      },
+      {
+        id: "u3",
+        name: "Docente de prueba",
+        email: "docente@sglc.example",
+        identifier: "DOC-001",
+        department: "Ingeniería en Sistemas",
+        role: "Docente",
+        active: true,
+      },
+      {
+        id: "u4",
+        name: "Estudiante de prueba",
+        email: "alumno@sglc.example",
+        identifier: "ALU-001",
+        department: "Ingeniería en Sistemas",
+        role: "Alumno",
+        active: true,
+      },
+      {
+        id: "u5",
+        name: "Cuenta por revisar",
+        email: "pendiente@sglc.example",
+        identifier: "ALU-002",
+        department: "Ingeniería en Sistemas",
+        role: "Alumno",
+        active: false,
+      },
+    ],
+    labs: [
+      {
+        id: "l1",
+        name: "Laboratorio de software",
+        building: "Edificio A · Planta baja",
+        capacity: 30,
+        state: "Operativo",
+      },
+      {
+        id: "l2",
+        name: "Laboratorio de redes",
+        building: "Edificio B · Planta baja",
+        capacity: 24,
+        state: "Operativo",
+      },
+      {
+        id: "l3",
+        name: "Laboratorio de cómputo",
+        building: "Edificio A · Planta alta",
+        capacity: 30,
+        state: "Mantenimiento",
+      },
+    ],
+    categories: [
+      {
+        id: "c1",
+        name: "Computadora",
+        description: "Equipos de escritorio y portátiles",
+      },
+      { id: "c2", name: "Monitor", description: "Pantallas de trabajo" },
+      { id: "c3", name: "Proyector", description: "Equipos de proyección" },
+      { id: "c4", name: "Teclado", description: "Dispositivos de entrada" },
+      { id: "c5", name: "Mouse", description: "Dispositivos apuntadores" },
+    ],
+    equipment: Array.from({ length: 24 }, (_, i) => ({
+      id: `e${i + 1}`,
+      code: `ITPN-${String(i + 1).padStart(4, "0")}`,
+      serial: `DEMO-SN-${String(i + 1).padStart(5, "0")}`,
+      brand: ["Dell", "Dell", "Epson", "Logitech", "Logitech"][i % 5],
+      model: ["OptiPlex 7010", "P2422H", "PowerLite X49", "K120", "M90"][i % 5],
+      labId: `l${(i % 3) + 1}`,
+      categoryId: `c${(i % 5) + 1}`,
+      state:
+        i === 2 || i === 8
+          ? "En mantenimiento"
+          : i === 5 || i === 11
+            ? "Fuera de servicio"
+            : "Disponible",
+      createdAt: day(-30 - i),
+    })),
+    incidents: [
+      {
+        id: "i1",
+        folio: "INC-0001",
+        equipmentId: "e3",
+        reporterId: "u3",
+        description: "El equipo se apaga después de unos minutos de uso.",
+        priority: "Alta",
+        state: "En revisión",
+        createdAt: day(-2),
+      },
+      {
+        id: "i2",
+        folio: "INC-0002",
+        equipmentId: "e9",
+        reporterId: "u4",
+        description: "Varias teclas no responden al escribir.",
+        priority: "Media",
+        state: "En revisión",
+        createdAt: day(-1),
+      },
+      {
+        id: "i3",
+        folio: "INC-0003",
+        equipmentId: "e6",
+        reporterId: "u3",
+        description: "El monitor no muestra imagen al encender.",
+        priority: "Alta",
+        state: "Abierta",
+        createdAt: day(0),
+      },
+      {
+        id: "i4",
+        folio: "INC-0004",
+        equipmentId: "e12",
+        reporterId: "u4",
+        description: "La pantalla parpadea durante el uso.",
+        priority: "Baja",
+        state: "Abierta",
+        createdAt: day(-3),
+      },
+    ],
+    maintenance: [
+      {
+        id: "m1",
+        equipmentId: "e3",
+        incidentId: "i1",
+        ownerId: "u1",
+        type: "Correctivo",
+        diagnosis: "Revisión de temperatura y fuente de alimentación.",
+        actions: "Limpieza interna y pruebas de ventilación.",
+        startedAt: day(-1),
+        finishedAt: null,
+        result: null,
+      },
+      {
+        id: "m2",
+        equipmentId: "e9",
+        incidentId: "i2",
+        ownerId: "u1",
+        type: "Correctivo",
+        diagnosis: "Verificar conexión y respuesta del teclado.",
+        actions: "Prueba de teclas y diagnóstico del puerto USB.",
+        startedAt: day(0),
+        finishedAt: null,
+        result: null,
+      },
+    ],
+    audit: [
+      {
+        id: "a1",
+        actorId: "u1",
+        action: "Inicio de mantenimiento",
+        entity: "equipment",
+        entityId: "e9",
+        detail: "Revisión del teclado y su conexión.",
+        createdAt: day(0),
+      },
+      {
+        id: "a2",
+        actorId: "u3",
+        action: "Reporte de incidencia",
+        entity: "equipment",
+        entityId: "e6",
+        detail: "Se registró INC-0003.",
+        createdAt: day(0),
+      },
+      {
+        id: "a3",
+        actorId: "u1",
+        action: "Alta de equipo",
+        entity: "equipment",
+        entityId: "e1",
+        detail: "Equipo incorporado al inventario.",
+        createdAt: day(-1),
+      },
+    ],
+  };
+}
