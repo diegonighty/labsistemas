@@ -125,14 +125,12 @@ export default function AuthPage({
               <h2>
                 {mode === "register"
                   ? "Solicitud registrada"
-                  : "Solicitud recibida"}
+                  : "Recuperación de acceso"}
               </h2>
               <p>
                 {mode === "register"
                   ? "Tu cuenta quedó pendiente de activación. El responsable puede revisarla en Cuentas y roles."
-                  : DATA_MODE === "mock"
-                    ? "En este entorno no se envían correos. Un responsable puede establecer una contraseña desde Cuentas y roles."
-                    : "Si el correo está registrado, recibirás instrucciones para recuperar el acceso."}
+                  : "Contacta al responsable del laboratorio. Puede restablecer tu contraseña desde Cuentas y roles; esta aplicación no envía correos de recuperación."}
               </p>
               <Link to="/ingresar" className="btn btn-primary">
                 Volver al acceso

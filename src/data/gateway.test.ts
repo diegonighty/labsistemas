@@ -3,14 +3,17 @@ import { RestGateway } from "./gateway";
 import { DomainError } from "../domain/types";
 afterEach(() => vi.unstubAllGlobals());
 describe("Adaptador REST sin servidor", () => {
-  it("consulta las colecciones en paralelo con cookie de sesión", async () => {
+  it("consulta una instantánea del workspace con cookie de sesión", async () => {
     const pending: ((v: unknown) => void)[] = [];
     const fetcher = vi.fn(
       () => new Promise((resolve) => pending.push(resolve)),
     );
     vi.stubGlobal("fetch", fetcher);
     const workspace = new RestGateway().workspace();
-    expect(fetcher).toHaveBeenCalledTimes(7);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(
+      (fetcher.mock.calls as unknown as [string, RequestInit][])[0][0],
+    ).toBe("/api/v1/workspace");
     for (const [, config] of fetcher.mock.calls as unknown as [
       string,
       RequestInit,
@@ -19,7 +22,19 @@ describe("Adaptador REST sin servidor", () => {
       expect(config.signal).toBeTruthy();
     }
     pending.forEach((resolve) =>
-      resolve({ ok: true, status: 200, json: async () => [] }),
+      resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          users: [],
+          labs: [],
+          categories: [],
+          equipment: [],
+          incidents: [],
+          maintenance: [],
+          audit: [],
+        }),
+      }),
     );
     expect(Object.keys(await workspace)).toHaveLength(7);
   });

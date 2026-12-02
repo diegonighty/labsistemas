@@ -88,6 +88,10 @@ function SettingsContent({ user }: { user: User }) {
                 current: v.current,
                 next: v.next,
               });
+              if (DATA_MODE === "rest") {
+                client.clear();
+                await navigate({ to: "/ingresar" });
+              }
             }}
           >
             <Fields

@@ -7,13 +7,22 @@ import type {
   Registration,
   Command,
 } from "../domain/types";
+declare global {
+  interface Window {
+    __SGLC_CONFIG__?: { dataMode: "rest" | "mock"; apiBaseUrl: string };
+  }
+}
+const runtime = window.__SGLC_CONFIG__;
 export const DATA_MODE =
-  import.meta.env.VITE_DATA_MODE === "rest" ? "rest" : "mock";
+  (runtime?.dataMode ?? import.meta.env.VITE_DATA_MODE) === "rest"
+    ? "rest"
+    : "mock";
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 180));
-const BASE = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(
-  /\/$/,
-  "",
-);
+const BASE = (
+  runtime?.apiBaseUrl ||
+  import.meta.env.VITE_API_BASE_URL ||
+  "/api/v1"
+).replace(/\/$/, "");
 async function request<T>(
   path: string,
   method = "GET",
@@ -67,21 +76,7 @@ export class RestGateway implements Gateway {
     return request<void>("/auth/recovery", "POST", { email });
   }
   async workspace() {
-    const keys = [
-      "users",
-      "labs",
-      "categories",
-      "equipment",
-      "incidents",
-      "maintenance",
-      "audit",
-    ] as const;
-    const values = await Promise.all(
-      keys.map((k) => request<Workspace[typeof k]>(`/${k}`)),
-    );
-    return Object.fromEntries(
-      keys.map((k, i) => [k, values[i]]),
-    ) as unknown as Workspace;
+    return request<Workspace>("/workspace");
   }
   execute(command: Command) {
     switch (command.type) {

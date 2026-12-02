@@ -8,14 +8,14 @@ La aplicación compila y las 43 pruebas automatizadas pasan. La skill de diseño
 
 ## Resultados funcionales
 
-| Comprobación | Resultado |
-| --- | --- |
-| Pruebas automatizadas | 43 correctas, 0 fallidas |
-| TypeScript y build de Vite | Correctos |
-| Build con adaptador REST | Correcto; sin servidor real conectado |
-| Auditoría de dependencias | 0 vulnerabilidades conocidas en la consulta realizada |
-| HTTP del build | 200 en raíz, ruta de inventario y capa de estilos |
-| Revisión de capturas | Dashboard revisado a 1440, 1024, 820, 768 y 390 px |
+| Comprobación               | Resultado                                             |
+| -------------------------- | ----------------------------------------------------- |
+| Pruebas automatizadas      | 43 correctas, 0 fallidas                              |
+| TypeScript y build de Vite | Correctos                                             |
+| Build con adaptador REST   | Correcto; sin servidor real conectado                 |
+| Auditoría de dependencias  | 0 vulnerabilidades conocidas en la consulta realizada |
+| HTTP del build             | 200 en raíz, ruta de inventario y capa de estilos     |
+| Revisión de capturas       | Dashboard revisado a 1440, 1024, 820, 768 y 390 px    |
 
 La prueba integrada entra desde la URL raíz sin sesión, inicia acceso, registra un equipo, reporta una falla, inicia y cierra mantenimiento, consulta reportes, activa una cuenta y comprueba el acceso limitado de un alumno. Se verificaron además unicidad, capacidad, persistencia, errores por campo, impresión de todos los registros filtrados y el mapeo de llamadas REST con fetch simulado.
 
@@ -159,6 +159,6 @@ Se conservan los avisos por un escudo sin atributos HTML width/height (uno por c
 
 ## Límites de la validación
 
-No se conectó una API institucional, no se ejecutó una base de datos, no se enviaron correos y no se realizó un despliegue en Vercel. Las pruebas del adaptador REST usan respuestas simuladas. No se verificaron tráfico multiusuario, concurrencia de servidor, respaldos ni disponibilidad. El frontend incluye configuración de despliegue y contrato de integración para la siguiente etapa.
+La revisión visual documentada aquí corresponde a la fase inicial del frontend. Posteriormente se implementó Express y se conectó SQL Server local; sus pruebas HTTP y SQL reales se documentan en [server/VERIFICACION.md](../server/VERIFICACION.md). Las pruebas unitarias del adaptador frontend usan respuestas simuladas. No se envían correos ni se hizo un despliegue en Vercel; no se afirman pruebas de carga o disponibilidad institucional.
 
 La tipografía está empaquetada localmente y el escudo proviene del documento. No hay fotografías, testimonios ni contactos inventados de la institución. Los registros operativos y las cuentas son ficticios.

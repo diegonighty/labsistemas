@@ -39,7 +39,7 @@ function AuditContent({ data }: { data: Workspace }) {
       header: "Usuario",
       accessorFn: (a) =>
         data.users.find((u) => u.id === a.actorId)?.name ||
-        "Usuario institucional",
+        (a.actorId ? "Usuario institucional" : "Sistema"),
     },
     { accessorKey: "action", header: "Operación" },
     {
@@ -48,9 +48,12 @@ function AuditContent({ data }: { data: Workspace }) {
       cell: ({ row }) => (
         <span className="mono">
           {data.equipment.find((e) => e.id === row.original.entityId)?.code ||
-            { lab: "Laboratorio", user: "Cuenta", category: "Categoría" }[
-              row.original.entity
-            ] ||
+            {
+              lab: "Laboratorio",
+              user: "Cuenta",
+              category: "Categoría",
+              session: "Sesión",
+            }[row.original.entity] ||
             row.original.entity}
         </span>
       ),

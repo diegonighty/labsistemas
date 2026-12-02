@@ -2,40 +2,50 @@
 
 Panel web para el Sistema de Gestión de Laboratorios de Cómputo del Instituto Tecnológico de Piedras Negras. Implementado con React, TypeScript, TanStack Router, TanStack Query, TanStack Table y Vite. Interfaz en español, adaptable a escritorio, tableta y móvil. Branding azul marino y amarillo cálido inspirado en el escudo original del ITPN.
 
-Esta entrega es un frontend funcional con un simulador de datos en el navegador. No incluye servidor, base de datos, correo saliente ni autenticación real. Los préstamos y todos sus procesos se excluyeron por indicación del solicitante.
+La aplicación incluye frontend React, API REST Express con TypeScript y persistencia SQL Server. Frontend y API arrancan juntos en un único puerto local, con autenticación integrada de Windows disponible. Los préstamos y todos sus procesos se excluyeron por indicación del solicitante. La recuperación de acceso la administra un Responsable; no se envían correos.
 
 La adaptación institucional y sus contrastes se describen en [docs/BRANDING.md](docs/BRANDING.md).
 
-## Ejecutar en local
+Para instalar todo desde cero en otro equipo, seguir la [guía de instalación en otra PC con Windows](docs/INSTALACION_OTRA_PC.md): requisitos, descarga, instancia SQL, credenciales, datos demo y arranque.
 
-Requiere Node.js 22.19 o posterior y npm 11 o posterior. La primera instalación necesita internet.
+## Ejecutar en Windows con SQL Server
 
-```bash
+Requiere Node.js 22.19 o posterior, SQL Server 2022 o posterior iniciado y Microsoft ODBC Driver 18. SSMS sirve para administrar el motor; instalar únicamente SSMS no crea una instancia SQL Server. Esta copia está configurada para `localhost\MSSQLSERVER01` con autenticación Windows y base `SGLC_ITPN`.
+
+```powershell
 npm ci
+# Si server/.env todavía no existe:
+Copy-Item server/.env.example server/.env
+# Revisar DB_SERVER en server/.env antes de instalar.
+npm run db:setup-local
+npm run db:seed-local  # Datos ficticios opcionales
+npm run db:check-local
 npm run dev
 ```
 
-Abre la dirección que indique Vite, normalmente http://127.0.0.1:5173. También puedes ejecutar `iniciar.cmd` en Windows. La aplicación utiliza el mock por defecto; no necesitas configurar un backend.
+Abrir **http://localhost:3000**. Express y Vite se ejecutan juntos, con recarga durante desarrollo. La API usa la identidad Windows que arranca Node y llama a los procedimientos SQL; los usuarios web tienen sus propias cuentas y roles.
 
-Para revisar el resultado compilado:
+Para presentar el resultado compilado:
 
-```bash
+```powershell
 npm run build
-npm run preview
+npm start
 ```
 
-No abras `dist/index.html` con doble clic: la navegación y los módulos JavaScript requieren un servidor HTTP.
+También se puede usar `iniciar.cmd`: instala dependencias si faltan, compila y arranca el servidor local. `configurar-db.cmd` ejecuta la preparación de base. La [guía del backend](server/README.md) detalla instalación, configuración, contraseñas iniciales, conexión con usuario SQL, errores y pruebas. No abrir `dist/index.html` por doble clic: el servidor proporciona la API, la configuración REST y las rutas de navegación.
 
-## Cuentas de demostración
+La demostración anterior independiente del navegador sigue disponible con `npm run dev:mock` y `VITE_DATA_MODE=mock`; no necesita SQL y usa los datos indicados a continuación.
 
-Todas utilizan la contraseña `Laboratorio2026!`.
+## Cuentas de demostración del mock
 
-| Rol | Correo |
-| --- | --- |
-| Responsable | responsable@sglc.example |
+Estas cuentas pertenecen exclusivamente al mock y utilizan la contraseña `Laboratorio2026!`. En Express/SQL, la cuenta Responsable inicial usa `SGLC_ADMIN_EMAIL` y `SGLC_ADMIN_PASSWORD` de `database/.env`. La semilla SQL opcional crea Coordinación, Docente y Alumno con contraseña `PruebaSGLC2026!`. Los dos conjuntos no se sincronizan.
+
+| Rol          | Correo                    |
+| ------------ | ------------------------- |
+| Responsable  | responsable@sglc.example  |
 | Coordinación | coordinacion@sglc.example |
-| Docente | docente@sglc.example |
-| Alumno | alumno@sglc.example |
+| Docente      | docente@sglc.example      |
+| Alumno       | alumno@sglc.example       |
 
 El formulario de acceso incluye un selector que completa las credenciales de cada rol. La ruta `/demo` abre directamente la demostración con el responsable; está deshabilitada en modo REST. Si se modifican las credenciales o se desactiva esa cuenta, inicia sesión manualmente con otra cuenta responsable.
 
@@ -43,38 +53,38 @@ El conjunto inicial contiene 3 laboratorios, 24 equipos, 5 categorías, 4 incide
 
 ## Módulos incluidos
 
-| Pantalla | Funciones |
-| --- | --- |
-| Acceso | Inicio y cierre de sesión, contraseña visible opcional, validación y bloqueo temporal simulado tras 3 intentos incorrectos. |
-| Registro | Solicitud de cuenta de alumno o docente; requiere activación por el responsable. |
-| Recuperación | Flujo de ayuda y solicitud; en el mock la recuperación la realiza un responsable desde cuentas. No se envían correos. |
-| Vista general | Indicadores calculados, disponibilidad por laboratorio, reportes prioritarios y actividad reciente. |
-| Inventario | Búsqueda, filtros, orden, paginación, alta, edición, categorías y exportación CSV. |
-| Ficha de equipo | Datos, ubicación, historial técnico, QR descargable e impresión de etiqueta. |
-| Laboratorios | Alta y edición, capacidad, ubicación y estados Operativo, Mantenimiento y Cerrado. |
-| Incidencias | Reporte con prioridad, consulta de detalle y revisión. Bloqueo del equipo con una falla abierta. |
-| Mantenimiento | Inicio preventivo o correctivo, diagnóstico, seguimiento de acciones, cierre y resultado del equipo. |
-| Cuentas y roles | Alta, edición, activación, desactivación, permisos y restablecimiento de contraseña por el responsable. |
-| Reportes | Disponibilidad, incidencias, fallas recurrentes y mantenimiento; filtros por laboratorio y fecha, CSV e impresión. |
-| Auditoría | Registro acumulativo de operaciones, búsqueda, filtro por usuario y exportación. |
-| Configuración | Actualización del perfil, cambio de contraseña y restauración de la demo. |
-| Ayuda | Guía breve integrada de las operaciones y permisos. |
+| Pantalla        | Funciones                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Acceso          | Inicio y cierre de sesión, contraseña visible opcional, validación y bloqueo temporal simulado tras 3 intentos incorrectos. |
+| Registro        | Solicitud de cuenta de alumno o docente; requiere activación por el responsable.                                            |
+| Recuperación    | Flujo de ayuda y solicitud; en el mock la recuperación la realiza un responsable desde cuentas. No se envían correos.       |
+| Vista general   | Indicadores calculados, disponibilidad por laboratorio, reportes prioritarios y actividad reciente.                         |
+| Inventario      | Búsqueda, filtros, orden, paginación, alta, edición, categorías y exportación CSV.                                          |
+| Ficha de equipo | Datos, ubicación, historial técnico, QR descargable e impresión de etiqueta.                                                |
+| Laboratorios    | Alta y edición, capacidad, ubicación y estados Operativo, Mantenimiento y Cerrado.                                          |
+| Incidencias     | Reporte con prioridad, consulta de detalle y revisión. Bloqueo del equipo con una falla abierta.                            |
+| Mantenimiento   | Inicio preventivo o correctivo, diagnóstico, seguimiento de acciones, cierre y resultado del equipo.                        |
+| Cuentas y roles | Alta, edición, activación, desactivación, permisos y restablecimiento de contraseña por el responsable.                     |
+| Reportes        | Disponibilidad, incidencias, fallas recurrentes y mantenimiento; filtros por laboratorio y fecha, CSV e impresión.          |
+| Auditoría       | Registro acumulativo de operaciones, búsqueda, filtro por usuario y exportación.                                            |
+| Configuración   | Actualización del perfil, cambio de contraseña y restauración de la demo.                                                   |
+| Ayuda           | Guía breve integrada de las operaciones y permisos.                                                                         |
 
 ## Permisos
 
-| Operación | Responsable | Coordinación | Docente | Alumno |
-| --- | --- | --- | --- | --- |
-| Consultar inventario y laboratorios | Sí | Sí | Sí | Sí |
-| Administrar equipos, categorías y laboratorios | Sí | No | No | No |
-| Registrar incidencias | Sí | No | Sí | Sí |
-| Consultar todas las incidencias | Sí | Sí | Solo propias | Solo propias |
-| Revisar incidencias y mantener equipos | Sí | Solo consulta | No | No |
-| Consultar historial técnico completo | Sí | Sí | No | No |
-| Administrar cuentas | Sí | Solo consulta | No | No |
-| Consultar reportes y auditoría | Sí | Sí | No | No |
-| Cambiar perfil y contraseña propios | Sí | Sí | Sí | Sí |
+| Operación                                      | Responsable | Coordinación  | Docente      | Alumno       |
+| ---------------------------------------------- | ----------- | ------------- | ------------ | ------------ |
+| Consultar inventario y laboratorios            | Sí          | Sí            | Sí           | Sí           |
+| Administrar equipos, categorías y laboratorios | Sí          | No            | No           | No           |
+| Registrar incidencias                          | Sí          | No            | Sí           | Sí           |
+| Consultar todas las incidencias                | Sí          | Sí            | Solo propias | Solo propias |
+| Revisar incidencias y mantener equipos         | Sí          | Solo consulta | No           | No           |
+| Consultar historial técnico completo           | Sí          | Sí            | No           | No           |
+| Administrar cuentas                            | Sí          | Solo consulta | No           | No           |
+| Consultar reportes y auditoría                 | Sí          | Sí            | No           | No           |
+| Cambiar perfil y contraseña propios            | Sí          | Sí            | Sí           | Sí           |
 
-Las restricciones se aplican en las vistas y en el motor de simulación. En modo REST, la API deberá aplicar de forma independiente todos los permisos y filtros; los controles de un frontend no ofrecen seguridad del lado servidor.
+Las restricciones se aplican tanto en el mock como en las rutas Express y los procedimientos SQL. La API obtiene el actor de la sesión, verifica permisos y filtra las colecciones mediante el workspace SQL. Los controles del navegador no sustituyen estos permisos del servidor.
 
 ## Reglas operativas
 
@@ -92,38 +102,37 @@ Se almacenan en `localStorage` bajo `sglc:workspace:v1`; la sesión usa `session
 
 El mock utiliza SHA-256 con un prefijo fijo para evitar contraseñas nuevas en texto claro. **Ese mecanismo y la sesión local son únicamente de demostración**. No uses información personal ni contraseñas reales. El mock no es un servicio multiusuario, no sincroniza otras pestañas y no implementa transacciones ni respaldos de base de datos. Los errores de almacenamiento se muestran sin confirmar una escritura fallida.
 
-## Integrar una API REST
+## API REST incluida
 
-1. Implementar el contrato descrito en [docs/API_REST.md](docs/API_REST.md).
-2. Crear `.env.local` a partir de `.env.example`.
-3. Configurar `VITE_DATA_MODE=rest` y `VITE_API_BASE_URL=https://tu-api/api/v1`.
-4. Reiniciar Vite o volver a compilar en Vercel.
+El [contrato HTTP](docs/API_REST.md) está implementado en `server/app.ts`. Login, sesiones, registro pendiente, perfil, contraseña, cuentas, laboratorios, categorías, equipos, incidencias y mantenimiento usan SQL Server. `GET /api/v1/workspace` obtiene las siete colecciones de una sola instantánea SQL, con filtros por rol.
 
-Los componentes llaman a `Gateway`; no acceden directamente al almacenamiento. El adaptador REST usa `fetch`, sesión por cookie, tiempo límite de 15 segundos y consultas paralelas deduplicadas mediante TanStack Query. Los archivos clave son `src/domain/types.ts`, `src/data/gateway.ts` y `src/data/engine.ts`.
+Express sirve `/runtime-config.js` para seleccionar REST al abrir la aplicación, sin recompilar variables privadas. Nunca poner claves SQL en variables `VITE_`: son públicas. `server/.env` y `database/.env` están excluidos de Git y de los paquetes de entrega. Las cookies locales son HttpOnly y SameSite=Strict; los tokens se guardan como SHA-256 y las contraseñas como scrypt.
 
-Nunca pongas secretos en variables `VITE_`: se incluyen en el código público del navegador. La API deberá validar sesión, permisos, entradas, consistencia, aislamiento, límites de solicitudes y protección CSRF. Deberá definir las migraciones y resolver las inconsistencias del SQL del documento antes de implementar persistencia.
+El adaptador `Gateway` conserva la separación entre vistas y transporte. La edición con `If-Match` está soportada en la API; el frontend actual todavía no envía rowversion. No hay correo automático ni almacenamiento de claves de idempotencia.
 
-## Publicación en Vercel
+## SQL Server local
 
-1. Sube esta carpeta como raíz de un repositorio Git.
-2. Importa el repositorio en Vercel con el preset **Vite**.
-3. Usa `npm run build` y el directorio de salida `dist`. Selecciona Node.js 22 o 24 y npm 11.
-4. Configura `VITE_DATA_MODE=mock` para publicar la demostración o `rest` cuando exista la API.
-5. Añade `VITE_API_BASE_URL` si usas REST y despliega.
+`database/` incluye diez tablas, diez vistas, veintidós procedimientos, tres triggers de eventos distintos y tres logins SQL con roles, GRANT y DENY. La [guía SQL](database/README.md), el [modelo relacional](database/docs/MODELO.md), la [rúbrica](database/docs/RUBRICA.md) y el [mapa Express/SQL](database/docs/INTEGRACION_EXPRESS.md) documentan su uso. Docker se conserva como alternativa de desarrollo; el flujo habitual en Windows es `db:setup-local`.
 
-`vercel.json` configura el build, cabeceras y el fallback SPA para que las rutas directas funcionen al recargar. Las variables se aplican al compilar: un cambio exige un nuevo despliegue. No se ha publicado en una cuenta Vercel ni creado infraestructura externa en esta entrega. Un deploy en modo mock es una demostración pública con datos locales, no un sistema institucional listo para datos reales.
+## Demostración compilada
 
-Si frontend y API tienen dominios distintos, configura CORS con el origen exacto del frontend y credenciales permitidas. El despliegue frontend no aloja la API ni sustituye sus controles de seguridad.
+`npm run build` compila React y TypeScript del servidor. `npm start` entrega el panel y `/api/v1` en el puerto definido en `server/.env` (3000 por defecto), con escucha local. No se necesita alojamiento externo para presentar esta versión.
+
+La configuración `vercel.json` de la entrega anterior se conserva para el frontend estático/mock; no publica este servidor local ni su base de datos.
 
 ## Comprobaciones
 
 ```bash
 npm test
+npm run test:server
+npm run db:check
+npm run db:test-local
+npm run test:sql
 npm run build
 npm audit
 ```
 
-Las pruebas incluyen reglas de permisos, activación de cuentas, unicidad, capacidad, recuperación del almacenamiento, estados enlazados de incidencias/mantenimiento y conservación del historial; también formularios, búsqueda, orden y paginación. Ver [docs/VERIFICACION.md](docs/VERIFICACION.md) para los resultados de esta entrega y sus límites.
+Las pruebas incluyen reglas de permisos, activación de cuentas, unicidad, capacidad, recuperación del almacenamiento, estados enlazados de incidencias/mantenimiento y conservación del historial; también formularios, búsqueda, orden y paginación. Ver [server/VERIFICACION.md](server/VERIFICACION.md) para las comprobaciones del backend y SQL real; [docs/VERIFICACION.md](docs/VERIFICACION.md) conserva la validación visual del frontend.
 
 ## Estructura
 
@@ -136,6 +145,8 @@ src/
   main.tsx      Proveedores, caché y árbol TanStack Router
   styles.css    Sistema visual y adaptación responsive
 docs/           Guías de integración, uso y trazabilidad
+database/       SQL Server, instalación Windows/Docker y pruebas
+server/         Express, sesiones, validación, adaptador SQL y arranque conjunto
 public/         Escudo, icono y capa de interacción
 vercel.json     Configuración del despliegue estático
 ```
